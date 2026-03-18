@@ -11,7 +11,7 @@ function App() {
   const dispatch = useDispatch();
   const { token, user } = useSelector((state) => state.auth);
 
-  // 👉 Charger le profil dès que l'app démarre si token existe
+  
   useEffect(() => {
     if (token && !user) {
       dispatch(fetchUserProfile(token));

@@ -17,16 +17,15 @@ function SignIn() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // 1. Tentative de connexion
+    
     const resultAction = await dispatch(loginUser({ email, password }));
 
     if (loginUser.fulfilled.match(resultAction)) {
       const token = resultAction.payload;
-
-      // 2. Charger le profil
+      
       await dispatch(fetchUserProfile(token));
 
-      // 3. Redirection vers /user
+      
       navigate("/user");
     }
   };

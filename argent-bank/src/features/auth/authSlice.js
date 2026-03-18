@@ -1,6 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 
-// LOGIN
 export const loginUser = createAsyncThunk(
   "auth/loginUser",
   async ({ email, password }, thunkAPI) => {
@@ -24,13 +23,16 @@ export const loginUser = createAsyncThunk(
   }
 );
 
-// FETCH PROFILE
 export const fetchUserProfile = createAsyncThunk(
   "auth/fetchUserProfile",
   async (token, thunkAPI) => {
+    if (!token) {
+      return thunkAPI.rejectWithValue("Missing token");
+    }
+
     try {
       const response = await fetch("http://localhost:3001/api/v1/user/profile", {
-        method: "POST",
+        method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -49,20 +51,23 @@ export const fetchUserProfile = createAsyncThunk(
   }
 );
 
-// UPDATE PROFILE
 export const updateUserProfile = createAsyncThunk(
   "auth/updateUserProfile",
-  async ({ firstName, lastName }, thunkAPI) => {
-    try {
-      const token = thunkAPI.getState().auth.token;
+  async ({ userName }, thunkAPI) => {
+    const token = thunkAPI.getState().auth.token;
 
+    if (!token) {
+      return thunkAPI.rejectWithValue("Missing token");
+    }
+
+    try {
       const response = await fetch("http://localhost:3001/api/v1/user/profile", {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ firstName, lastName }),
+        body: JSON.stringify({ userName }),
       });
 
       const data = await response.json();
@@ -86,18 +91,19 @@ const authSlice = createSlice({
     status: "idle",
     error: null,
   },
+
   reducers: {
     logout(state) {
       state.token = null;
       state.user = null;
+      state.status = "idle";
+      state.error = null;
     },
   },
 
-  // 👉 EXTRA REDUCERS EXACTEMENT ICI
   extraReducers: (builder) => {
     builder
 
-      // LOGIN
       .addCase(loginUser.pending, (state) => {
         state.status = "loading";
         state.error = null;
@@ -111,21 +117,36 @@ const authSlice = createSlice({
         state.error = action.payload;
       })
 
-      // FETCH PROFILE
+    
+      .addCase(fetchUserProfile.pending, (state) => {
+        state.status = "loading";
+      })
       .addCase(fetchUserProfile.fulfilled, (state, action) => {
+        state.status = "succeeded";
         state.user = action.payload;
       })
+      .addCase(fetchUserProfile.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload;
+        state.user = null; 
+      })
 
-      // UPDATE PROFILE
       .addCase(updateUserProfile.fulfilled, (state, action) => {
-        state.user = {
-            ...state.user,
-            firstName: action.payload.firstName,
-            lastName: action.payload.lastName,
-        };
-        });
+        state.status = "succeeded";
+       const [firstName, lastName] = action.payload.userName.split(" ");
 
-    },
+        state.user = {
+          ...state.user,
+          userName: action.payload.userName,
+          firstName: firstName || "",
+          lastName: lastName || "",
+        };
+      })
+      .addCase(updateUserProfile.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload;
+      });
+  },
 });
 
 export const { logout } = authSlice.actions;

@@ -3,17 +3,17 @@ import Footer from "../components/Footer";
 import AccountCard from "../components/AccountCard";
 import { useSelector, useDispatch } from "react-redux";
 import { useState, useEffect } from "react";
-import { updateUserProfile, fetchUserProfile } from "../features/auth/authSlice";
+import { updateUserProfile } from "../features/auth/authSlice";
 
 function User() {
   const dispatch = useDispatch();
-  const { user, token } = useSelector((state) => state.auth);
+  const { user } = useSelector((state) => state.auth);
 
   const [editing, setEditing] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
 
-  // 👉 Mettre à jour les champs quand user arrive
+  
   useEffect(() => {
     if (user) {
       setFirstName(user.firstName);
@@ -22,8 +22,9 @@ function User() {
   }, [user]);
 
   const handleSave = () => {
-    dispatch(updateUserProfile({ firstName, lastName }));
-    setEditing(false);
+      const userName = `${firstName} ${lastName}`;
+      dispatch(updateUserProfile({ userName }));
+      setEditing(false);
   };
 
   return (
