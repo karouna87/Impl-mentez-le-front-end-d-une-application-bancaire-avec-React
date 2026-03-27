@@ -12,17 +12,18 @@ function User() {
   const [editing, setEditing] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [userName, setUserName] = useState("");
 
-  
+
   useEffect(() => {
     if (user) {
+      setUserName(user.userName);
       setFirstName(user.firstName);
       setLastName(user.lastName);
     }
   }, [user]);
 
   const handleSave = () => {
-      const userName = `${firstName} ${lastName}`;
       dispatch(updateUserProfile({ userName }));
       setEditing(false);
   };
@@ -34,52 +35,47 @@ function User() {
       <main className="main bg-dark">
         <div className="header">
           {!editing ? (
-            <>
-              <h1>
-                Welcome back
-                <br />
-                {user?.firstName} {user?.lastName}!
-              </h1>
+              <>
+                <h1>
+                  Welcome back
+                  <br />
+                  {user?.firstName} {user?.lastName}!
+                </h1>
 
-              <button className="edit-button" onClick={() => setEditing(true)}>
-                Edit Name
-              </button>
-            </>
-          ) : (
-            <div className="edit-form">
-              <h1>Edit your name</h1>
-
-              <div className="input-wrapper">
-                <label>First Name</label>
-                <input
-                  type="text"
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                />
-              </div>
-
-              <div className="input-wrapper">
-                <label>Last Name</label>
-                <input
-                  type="text"
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                />
-              </div>
-
-              <div className="edit-buttons">
-                <button className="save-button" onClick={handleSave}>
-                  Save
+                <button className="edit-button" onClick={() => setEditing(true)}>
+                  Edit Name
                 </button>
-                <button
-                  className="cancel-button"
-                  onClick={() => setEditing(false)}
-                >
-                  Cancel
-                </button>
+              </>
+            ) : (
+                <div className="edit-form">
+                  <h1>Edit user info</h1>
+
+                <div className="input-row">
+                  <label>User name:</label>
+                  <input type="text" value={userName} onChange={(e) => setUserName(e.target.value)} />
+                </div>
+
+                <div className="input-row">
+                  <label>First name:</label>
+                  <input type="text" value={firstName} disabled />
+                </div>
+
+                <div className="input-row">
+                  <label>Last name:</label>
+                  <input type="text" value={lastName} disabled />
+                </div>
+
+                <div className="edit-buttons">
+                  <button className="save-button" onClick={handleSave}>
+                    Save
+                  </button>
+                  <button className="cancel-button" onClick={() => setEditing(false)}>
+                    Cancel
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+
         </div>
 
         <h2 className="sr-only">Accounts</h2>
