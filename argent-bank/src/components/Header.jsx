@@ -25,17 +25,15 @@ function Header() {
 
       <div>
         {!token ? (
-          // Si pas connecté → bouton Sign In
           <Link className="main-nav-item" to="/login">
             <i className="fa fa-user-circle"></i>
             Sign In
           </Link>
         ) : (
-          // Si connecté → prénom + Sign Out
           <>
             <Link className="main-nav-item" to="/user">
               <i className="fa fa-user-circle"></i>
-              {user?.firstName}
+              {user?.userName}
             </Link>
 
             <button

@@ -16,16 +16,11 @@ function SignIn() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    
     const resultAction = await dispatch(loginUser({ email, password }));
 
     if (loginUser.fulfilled.match(resultAction)) {
       const token = resultAction.payload;
-      
       await dispatch(fetchUserProfile(token));
-
-      
       navigate("/user");
     }
   };

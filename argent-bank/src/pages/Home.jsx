@@ -10,7 +10,7 @@ function Home() {
   return (
     <>
       <Header />
-
+      
       <main>
         <div className="hero">
           <section className="hero-content">
@@ -46,4 +46,4 @@ function Home() {
   );
 }
 
-export default Home;
+export default Home;     
